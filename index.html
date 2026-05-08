@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BD Project Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+
+<div class="loading-overlay" id="loading">
+  <div class="spinner"></div>
+  <div class="loading-text">Conectando con la base de datos...</div>
+</div>
+
+<div class="topbar">
+  <div class="tb-brand">
+    <div class="logo">BD</div>
+    <div>
+      <div class="tb-title">BD Project Hub</div>
+      <div class="tb-sub">Business Development</div>
+    </div>
+  </div>
+  <div class="tb-actions">
+    <div class="sync-dot" id="sync-dot"></div>
+    <span id="sync-label"></span>
+  </div>
+</div>
+
+<div class="nav">
+  <div class="nt active" data-view="dashboard">&#128202; Dashboard</div>
+  <div class="nt" data-view="proyectos">&#128193; Proyectos</div>
+  <div class="nt" data-view="tareas">&#9989; Tareas</div>
+  <div class="nt" data-view="gantt">&#128197; Gantt</div>
+  <div class="nt" data-view="budget">&#128176; Budget</div>
+</div>
+
+<div class="main">
+
+  <!-- DASHBOARD -->
+  <div class="view active" id="view-dashboard">
+    <div class="metrics" id="d-metrics"></div>
+    <div class="g2">
+      <div class="panel"><div class="ph"><span class="ph-t">Portfolio Health</span></div><div class="pb" id="d-portfolio"></div></div>
+      <div class="panel"><div class="ph"><span class="ph-t">Próximos Milestones</span><button class="btn btn-g btn-sm" id="btn-add-ms">+ Agregar</button></div><div class="pb" id="d-milestones"></div></div>
+    </div>
+    <div class="g2" style="margin-top:16px;">
+      <div class="panel"><div class="ph"><span class="ph-t">Risk Register</span><button class="btn btn-g btn-sm" id="btn-add-risk">+ Agregar</button></div><div class="pb" id="d-risks"></div></div>
+      <div class="panel"><div class="ph"><span class="ph-t">Team Workload</span></div><div class="pb" id="d-team"></div></div>
+    </div>
+  </div>
+
+  <!-- PROYECTOS -->
+  <div class="view" id="view-proyectos">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+      <h2 class="page-title">Proyectos</h2>
+      <button class="btn btn-p" id="btn-new-proj">+ Nuevo proyecto</button>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Proyecto</th><th>PM</th><th>Equipos</th><th>Inicio</th><th>Deadline</th><th>Avance</th><th>Estado</th><th>Prioridad</th><th>Budget</th><th>Acciones</th></tr></thead>
+        <tbody id="proj-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAREAS -->
+  <div class="view" id="view-tareas">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+      <h2 class="page-title">Tareas</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <select class="fc" id="f-proj" style="width:auto;font-size:13px;"><option value="">Todos los proyectos</option></select>
+        <select class="fc" id="f-st" style="width:auto;font-size:13px;">
+          <option value="">Todos los estados</option>
+          <option>Completa</option><option>En Progreso</option><option>Pendiente</option>
+          <option>No Iniciada</option><option>Vencida</option><option>Bloqueada</option>
+        </select>
+        <button class="btn btn-p" id="btn-new-task">+ Nueva tarea</button>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Proyecto</th><th>Tarea</th><th>Responsable</th><th>Workroom</th><th>Fecha Est.</th><th>Deadline</th><th>Estado</th><th>Prioridad</th><th>Avance</th><th>Días</th><th>Acciones</th></tr></thead>
+        <tbody id="task-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- GANTT -->
+  <div class="view" id="view-gantt">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:8px;">
+      <h2 class="page-title">Gantt</h2>
+      <div class="gantt-legend">
+        <span><i class="leg-dot" style="background:#0d9e6e;"></i>On Track</span>
+        <span><i class="leg-dot" style="background:#d97706;"></i>En Riesgo</span>
+        <span><i class="leg-dot" style="background:#dc2626;"></i>Retrasado</span>
+        <span><i class="leg-dot" style="background:#1a56db;"></i>En Progreso</span>
+        <span><i class="leg-line"></i>Hoy</span>
+      </div>
+    </div>
+    <div class="panel"><div class="pb" style="padding:0;"><div id="gantt-content" style="overflow-x:auto;"></div></div></div>
+  </div>
+
+  <!-- BUDGET -->
+  <div class="view" id="view-budget">
+    <div style="margin-bottom:16px;"><h2 class="page-title">Budget Baseline</h2></div>
+    <div class="alert-amber">⚠ Módulo administrado por Finance. El PM puede actualizar Comprometido y Ejercido.</div>
+    <div class="tbl-wrap" style="margin-bottom:20px;">
+      <table>
+        <thead><tr><th>Proyecto</th><th>Baseline ($)</th><th>Comprometido ($)</th><th>% Comp.</th><th>Ejercido ($)</th><th>% Ejerc.</th><th>Saldo ($)</th><th>Alerta</th><th>Acción</th></tr></thead>
+        <tbody id="b-tbody"></tbody>
+        <tfoot id="b-tfoot"></tfoot>
+      </table>
+    </div>
+    <div id="b-bars"></div>
+  </div>
+
+</div>
+
+<!-- MODALS -->
+<div class="modal-ov" id="m-proj">
+  <div class="modal">
+    <div class="mh"><span class="mh-t" id="m-proj-title">Nuevo Proyecto</span><button class="ico modal-close" data-modal="m-proj">✕</button></div>
+    <div class="mb">
+      <input type="hidden" id="pe-id">
+      <div class="fr"><div class="fg"><label class="fl">ID *</label><input class="fc" id="p-id" placeholder="P006" maxlength="10"></div><div class="fg"><label class="fl">Prioridad</label><select class="fc" id="p-prio"><option>Alta</option><option>Media</option><option>Baja</option></select></div></div>
+      <div class="fg"><label class="fl">Nombre *</label><input class="fc" id="p-nombre"></div>
+      <div class="fr"><div class="fg"><label class="fl">PM Responsable</label><input class="fc" id="p-pm"></div><div class="fg"><label class="fl">Equipos</label><input class="fc" id="p-equipos" placeholder="Comercial, Legal"></div></div>
+      <div class="fr"><div class="fg"><label class="fl">Inicio</label><input class="fc" type="date" id="p-inicio"></div><div class="fg"><label class="fl">Deadline</label><input class="fc" type="date" id="p-dl"></div></div>
+      <div class="fr"><div class="fg"><label class="fl">% Avance</label><input class="fc" type="number" id="p-avance" min="0" max="100"></div><div class="fg"><label class="fl">Estado</label><select class="fc" id="p-estado"><option>On Track</option><option>En Progreso</option><option>En Riesgo</option><option>Casi Completo</option><option>Retrasado</option><option>En Pausa</option></select></div></div>
+      <div class="fr"><div class="fg"><label class="fl">Siguiente Hito</label><input class="fc" id="p-hito"></div><div class="fg"><label class="fl">Fecha Hito</label><input class="fc" type="date" id="p-hf"></div></div>
+      <div class="fr"><div class="fg"><label class="fl">Budget ($)</label><input class="fc" type="number" id="p-budget"></div><div class="fg"><label class="fl">Workroom</label><input class="fc" id="p-workroom" placeholder="Teams > Canal"></div></div>
+      <div class="fg"><label class="fl">Notas</label><textarea class="fc" id="p-notas"></textarea></div>
+    </div>
+    <div class="mf"><button class="btn btn-g modal-close" data-modal="m-proj">Cancelar</button><button class="btn btn-p" id="btn-save-proj">Guardar</button></div>
+  </div>
+</div>
+
+<div class="modal-ov" id="m-task">
+  <div class="modal">
+    <div class="mh"><span class="mh-t" id="m-task-title">Nueva Tarea</span><button class="ico modal-close" data-modal="m-task">✕</button></div>
+    <div class="mb">
+      <input type="hidden" id="te-id">
+      <div class="fr"><div class="fg"><label class="fl">Proyecto *</label><select class="fc" id="t-proj"></select></div><div class="fg"><label class="fl">Prioridad</label><select class="fc" id="t-prio"><option>Alta</option><option>Media</option><option>Baja</option></select></div></div>
+      <div class="fg"><label class="fl">Nombre *</label><input class="fc" id="t-nombre"></div>
+      <div class="fg"><label class="fl">Descripción</label><textarea class="fc" id="t-desc"></textarea></div>
+      <div class="fr"><div class="fg"><label class="fl">Responsable</label><input class="fc" id="t-resp"></div><div class="fg"><label class="fl">Equipo / Workroom</label><input class="fc" id="t-equipo"></div></div>
+      <div class="fr"><div class="fg"><label class="fl">Fecha Estimada</label><input class="fc" type="date" id="t-fest"></div><div class="fg"><label class="fl">Deadline</label><input class="fc" type="date" id="t-dl"></div></div>
+      <div class="fr"><div class="fg"><label class="fl">Estado</label><select class="fc" id="t-estado"><option>No Iniciada</option><option>En Progreso</option><option>Pendiente</option><option>Completa</option><option>Vencida</option><option>Bloqueada</option></select></div><div class="fg"><label class="fl">% Avance</label><input class="fc" type="number" id="t-avance" min="0" max="100"></div></div>
+      <div class="fg"><label class="fl">Notas</label><textarea class="fc" id="t-notas"></textarea></div>
+    </div>
+    <div class="mf"><button class="btn btn-g modal-close" data-modal="m-task">Cancelar</button><button class="btn btn-p" id="btn-save-task">Guardar</button></div>
+  </div>
+</div>
+
+<div class="modal-ov" id="m-budget">
+  <div class="modal">
+    <div class="mh"><span class="mh-t">Actualizar Budget</span><button class="ico modal-close" data-modal="m-budget">✕</button></div>
+    <div class="mb">
+      <input type="hidden" id="b-pid">
+      <div id="b-pname" style="font-weight:600;margin-bottom:16px;font-size:15px;"></div>
+      <div class="fg"><label class="fl">Baseline ($)</label><input class="fc" type="number" id="b-baseline"></div>
+      <div class="fr"><div class="fg"><label class="fl">Comprometido ($)</label><input class="fc" type="number" id="b-comp"></div><div class="fg"><label class="fl">Ejercido ($)</label><input class="fc" type="number" id="b-ej"></div></div>
+    </div>
+    <div class="mf"><button class="btn btn-g modal-close" data-modal="m-budget">Cancelar</button><button class="btn btn-p" id="btn-save-budget">Guardar</button></div>
+  </div>
+</div>
+
+<div class="modal-ov" id="m-ms">
+  <div class="modal">
+    <div class="mh"><span class="mh-t">Nuevo Milestone</span><button class="ico modal-close" data-modal="m-ms">✕</button></div>
+    <div class="mb">
+      <input type="hidden" id="ms-eid">
+      <div class="fr"><div class="fg"><label class="fl">Fecha</label><input class="fc" type="date" id="ms-fecha"></div><div class="fg"><label class="fl">Proyecto</label><select class="fc" id="ms-proj"></select></div></div>
+      <div class="fg"><label class="fl">Descripción *</label><input class="fc" id="ms-desc"></div>
+      <div class="fr"><div class="fg"><label class="fl">Responsable</label><input class="fc" id="ms-resp"></div><div class="fg"><label class="fl">Estado</label><select class="fc" id="ms-est"><option>Planificado</option><option>Proximo</option><option>Urgente</option><option>Completado</option></select></div></div>
+    </div>
+    <div class="mf"><button class="btn btn-g modal-close" data-modal="m-ms">Cancelar</button><button class="btn btn-p" id="btn-save-ms">Guardar</button></div>
+  </div>
+</div>
+
+<div class="modal-ov" id="m-risk">
+  <div class="modal">
+    <div class="mh"><span class="mh-t">Nuevo Riesgo</span><button class="ico modal-close" data-modal="m-risk">✕</button></div>
+    <div class="mb">
+      <input type="hidden" id="r-eid">
+      <div class="fr"><div class="fg"><label class="fl">Nivel</label><select class="fc" id="r-nivel"><option>Alto</option><option>Medio</option><option>Bajo</option></select></div><div class="fg"><label class="fl">Proyecto</label><select class="fc" id="r-proj"></select></div></div>
+      <div class="fg"><label class="fl">Descripción *</label><textarea class="fc" id="r-desc"></textarea></div>
+      <div class="fr"><div class="fg"><label class="fl">Owner</label><input class="fc" id="r-owner"></div><div class="fg"><label class="fl">Estado</label><select class="fc" id="r-est"><option>Abierto</option><option>Monitoreo</option><option>Cerrado</option></select></div></div>
+      <div class="fg"><label class="fl">Acción Requerida</label><input class="fc" id="r-accion"></div>
+    </div>
+    <div class="mf"><button class="btn btn-g modal-close" data-modal="m-risk">Cancelar</button><button class="btn btn-p" id="btn-save-risk">Guardar</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
